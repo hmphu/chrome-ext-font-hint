@@ -1,0 +1,53 @@
+.__font-hint-highlight__ {
+  outline: 2px solid rgba(59, 130, 246, 0.7) !important;
+  outline-offset: 1px !important;
+}
+
+#__font-hint-overlay__ {
+  position: absolute;
+  z-index: 2147483647;
+  display: none;
+  width: 280px;
+  padding: 12px 16px;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#__font-hint-overlay__ .__fh-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #89b4fa;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#__font-hint-overlay__ .__fh-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+#__font-hint-overlay__ .__fh-label {
+  font-size: 11px;
+  color: #a6adc8;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+#__font-hint-overlay__ .__fh-value {
+  font-size: 13px;
+  color: #cdd6f4;
+  text-align: right;
+  word-break: break-word;
+}
