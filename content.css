@@ -1,9 +1,10 @@
-.__font-hint-highlight__ {
+.__font-hint-highlight__,
+.__font-hint-pinned__ {
   outline: 2px solid rgba(59, 130, 246, 0.7) !important;
   outline-offset: 1px !important;
 }
 
-#__font-hint-overlay__ {
+.__font-hint-overlay__ {
   position: absolute;
   z-index: 2147483647;
   display: none;
@@ -20,7 +21,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-#__font-hint-overlay__ .__fh-title {
+.__font-hint-overlay__ .__fh-title {
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
@@ -31,23 +32,29 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-#__font-hint-overlay__ .__fh-row {
+.__font-hint-overlay__ .__fh-row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   padding: 3px 0;
 }
 
-#__font-hint-overlay__ .__fh-label {
+.__font-hint-overlay__ .__fh-label {
   font-size: 11px;
   color: #a6adc8;
   flex-shrink: 0;
-  margin-right: 12px;
+  text-align: left;
 }
 
-#__font-hint-overlay__ .__fh-value {
+.__font-hint-overlay__ .__fh-label::after {
+  content: ":";
+  margin: 0 8px 0 2px;
+}
+
+.__font-hint-overlay__ .__fh-value {
   font-size: 13px;
   color: #cdd6f4;
   text-align: right;
   word-break: break-word;
+  margin-left: auto;
 }

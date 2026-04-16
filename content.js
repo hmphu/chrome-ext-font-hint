@@ -2,51 +2,62 @@
   "use strict";
 
   let active = false;
-  let overlay = null;
   let hoveredEl = null;
+  var overlays = [];
+  var pinnedEls = [];
 
-  const OVERLAY_ID = "__font-hint-overlay__";
+  const OVERLAY_CLASS = "__font-hint-overlay__";
   const HIGHLIGHT_CLASS = "__font-hint-highlight__";
+  const PINNED_CLASS = "__font-hint-pinned__";
+
+  function isOverlay(el) {
+    return el && (el.classList.contains(OVERLAY_CLASS) || el.closest("." + OVERLAY_CLASS));
+  }
 
   function createOverlay() {
-    if (overlay) return overlay;
-    overlay = document.createElement("div");
-    overlay.id = OVERLAY_ID;
-    overlay.addEventListener("click", dismissOverlay);
-    document.body.appendChild(overlay);
-    return overlay;
+    var o = document.createElement("div");
+    o.classList.add(OVERLAY_CLASS);
+    o.style.display = "none";
+    o.addEventListener("click", function () {
+      o.remove();
+      var idx = overlays.indexOf(o);
+      if (idx !== -1) {
+        var pinned = pinnedEls[idx];
+        if (pinned) pinned.classList.remove(PINNED_CLASS);
+        overlays.splice(idx, 1);
+        pinnedEls.splice(idx, 1);
+      }
+    });
+    document.body.appendChild(o);
+    return o;
   }
 
-  function dismissOverlay() {
-    if (overlay) {
-      overlay.style.display = "none";
-    }
-  }
-
-  function removeOverlay() {
-    if (overlay) {
-      overlay.remove();
-      overlay = null;
-    }
+  function removeAllOverlays() {
+    overlays.forEach(function (o) { o.remove(); });
+    overlays = [];
+    pinnedEls.forEach(function (el) {
+      if (el) el.classList.remove(PINNED_CLASS);
+    });
+    pinnedEls = [];
   }
 
   function clearHighlight() {
-    if (hoveredEl) {
+    if (hoveredEl && !hoveredEl.classList.contains(PINNED_CLASS)) {
       hoveredEl.classList.remove(HIGHLIGHT_CLASS);
-      hoveredEl = null;
     }
+    hoveredEl = null;
   }
 
-  function positionOverlay(el) {
-    const rect = el.getBoundingClientRect();
-    const scrollX = window.scrollX;
-    const scrollY = window.scrollY;
+  function positionOverlay(overlay, el) {
+    var rect = el.getBoundingClientRect();
+    var scrollX = window.scrollX;
+    var scrollY = window.scrollY;
 
-    let top = rect.bottom + scrollY + 8;
-    let left = rect.left + scrollX;
+    var top = rect.bottom + scrollY + 8;
+    var left = rect.left + scrollX;
 
-    const ow = 280;
-    const oh = 160;
+    var ow = 280;
+    var oh = 160;
 
     if (left + ow > window.innerWidth + scrollX) {
       left = window.innerWidth + scrollX - ow - 8;
@@ -63,7 +74,7 @@
   }
 
   function getFontInfo(el) {
-    const cs = window.getComputedStyle(el);
+    var cs = window.getComputedStyle(el);
     return {
       fontFamily: cs.fontFamily,
       fontSize: cs.fontSize,
@@ -73,7 +84,7 @@
   }
 
   function weightLabel(w) {
-    const map = {
+    var map = {
       100: "Thin",
       200: "Extra Light",
       300: "Light",
@@ -87,9 +98,8 @@
     return map[w] || w;
   }
 
-  function renderOverlay(info) {
-    const o = createOverlay();
-    o.innerHTML =
+  function renderOverlay(overlay, info) {
+    overlay.innerHTML =
       '<div class="__fh-title">Font Hint</div>' +
       '<div class="__fh-row"><span class="__fh-label">Family</span><span class="__fh-value">' +
       escapeHtml(info.fontFamily) +
@@ -105,7 +115,7 @@
       '<div class="__fh-row"><span class="__fh-label">Style</span><span class="__fh-value">' +
       escapeHtml(info.fontStyle) +
       "</span></div>";
-    o.style.display = "block";
+    overlay.style.display = "block";
   }
 
   function escapeHtml(str) {
@@ -117,7 +127,7 @@
   function onMouseOver(e) {
     if (!active) return;
     var t = e.target;
-    if (t.id === OVERLAY_ID || t.closest("#" + OVERLAY_ID)) return;
+    if (isOverlay(t)) return;
     clearHighlight();
     hoveredEl = t;
     hoveredEl.classList.add(HIGHLIGHT_CLASS);
@@ -126,24 +136,29 @@
   function onMouseOut(e) {
     if (!active) return;
     var t = e.target;
-    if (t.id === OVERLAY_ID || t.closest("#" + OVERLAY_ID)) return;
+    if (isOverlay(t)) return;
     clearHighlight();
   }
 
   function onClick(e) {
     if (!active) return;
     var t = e.target;
-    if (t.id === OVERLAY_ID || t.closest("#" + OVERLAY_ID)) return;
+    if (isOverlay(t)) return;
     e.preventDefault();
     e.stopPropagation();
     var info = getFontInfo(t);
-    positionOverlay(t);
-    renderOverlay(info);
+    var o = createOverlay();
+    renderOverlay(o, info);
+    positionOverlay(o, t);
+    t.classList.add(PINNED_CLASS);
+    t.classList.add(HIGHLIGHT_CLASS);
+    overlays.push(o);
+    pinnedEls.push(t);
   }
 
   function onKeyDown(e) {
     if (e.key === "Escape") {
-      dismissOverlay();
+      removeAllOverlays();
     }
   }
 
@@ -164,7 +179,7 @@
     document.removeEventListener("click", onClick, true);
     document.removeEventListener("keydown", onKeyDown, true);
     clearHighlight();
-    removeOverlay();
+    removeAllOverlays();
   }
 
   chrome.runtime.onMessage.addListener(function (msg) {
